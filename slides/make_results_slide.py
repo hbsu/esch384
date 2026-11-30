@@ -21,7 +21,7 @@ def line(i, p, rest, label=True):
     for r in runs[k + 1:]:
         r._r.getparent().remove(r._r)
 
-line(3, 0, "Team [#]: Esch384 (Hash)", False)
+line(3, 0, "Team 16: Esch384 (Hash)", False)
 line(4, 0, "Henry Su · Nick Ngo", False)
 line(5, 0, f" □{N}max{N}speed{E}■{N}min{N}area")
 line(9, 0, f" □{N}bit-serial{E}□{N}byte-serial")
