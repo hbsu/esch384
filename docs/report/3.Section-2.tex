@@ -6,7 +6,7 @@ A step needs eight Alzettes but nothing forces them to run in the same cycle. Wi
 A direct way to share one Alzette is an 8-to-1, 64-bit selector in front of it and write enables on the state. We instead let the state \emph{move} (Fig.~\ref{fig:shared}). Each cycle the lowest \texttt{NALZ} branches enter the Alzettes, every other branch moves down by \texttt{NALZ} places, and the results enter at the top. After $N_{sub}$ cycles every branch has been processed and is back in its own place, so no reordering is needed. Only the 32-bit constant $c_i$ is selected. The flip-flop that holds a branch therefore always reads from the same neighbor, plus the load and linear-layer inputs.
 
 \subsection{Merge the linear layer into the last cycle}
-The published serialized core spends nine cycles per step: eight for the ARX-boxes and one for the diffusion layer~\cite{khan}. We apply the linear layer in the same cycle as the last Alzette, so a step takes eight cycles. The cost is the longer path of Alzette plus linear layer, and it shows in our clock rate. For a two-block message the total falls from 367 to 296 cycles ($-19.3\%$).
+The published serialized core spends nine cycles per step: eight for the ARX-boxes and one for the diffusion layer~\cite{khan}. We apply the linear layer in the same cycle as the last Alzette, so a step takes eight cycles. The cost is the longer path of Alzette plus linear layer, which likely explains much of our lower clock rate. For a two-block message the total falls from 367 to 296 cycles ($-19.3\%$).
 
 \begin{figure}[t!]
 \centering

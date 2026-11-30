@@ -24,7 +24,7 @@ Broken copies of final design detected & 6 / 6\\
 \end{tabular}
 \end{table}
 
-\textbf{Is the code fully verified?} It passes every official KAT, but it is not fully verified in a formal sense. To check the tests, we broke the one-Alzette design in six ways: wrong branch constant, step constant in the wrong cycle, linear layer in the wrong cycle, one step too few, wrong final-block constant, and step constants not carried into the shifted state. All six were caught; the wrong final-block constant fails exactly the messages it should affect (12 of 34), the others fail all 34. Not done: gate-level simulation of the routed netlist, formal proof, coverage measurement, reset in the middle of a message at the top level of the final design, and a run on a physical board.
+\textbf{Is the code fully verified?} It passes every official KAT, but it is not fully verified in a formal sense. To check the tests, we broke the one-Alzette design in six ways: wrong branch constant, step constant in the wrong cycle, linear layer in the wrong cycle, one step too few, wrong final-block constant, and step constants not carried into the shifted state. Each was run on our 34 KATs and all six were caught. The wrong final-block constant fails 12 of 34, which matches the number of our messages that end on a full block; the others fail all 34. Not done: gate-level simulation of the routed netlist, formal proof, coverage measurement, reset in the middle of a message at the top level of the final design, and a run on a physical board.
 
 \subsection{Implementation setup}
 All results are post place-and-route from Vivado 2026.1 with default strategies. The main target is xc7a100tcsg324-1; for comparison with prior work we also built for xc7vx485tffg1761-2. The core is built without I/O buffers (out of context) because its 268 interface bits exceed the 210 pins of the Artix-7 package, so area excludes any wrapper. Fmax is $1000/(T-\mathrm{WNS})$. Port paths are unconstrained in the build; timing them as if registers sat at the ports did not change the worst slack in any build. Every reported build has zero routing errors.
@@ -51,7 +51,7 @@ AI v1 & 2038 & 522 & 545 & 0.470 & 68.82 & 40 & 978.8 & 0.480\\
 \end{table*}
 
 \subsection{Effect of the clock constraint}
-A tighter clock costs LUTs. The final design also meets 14\,ns (1718 LUTs, 74.53\,MHz) and 13\,ns (1739 LUTs, 79.18\,MHz), and misses 12.5\,ns. AI v1 meets 14\,ns (2030 LUTs, 72.56\,MHz) and misses 13\,ns. We report 15\,ns because all five versions meet it. The critical path of the final design runs from the sub-step counter, through the constant selection, the Alzette's adders and the linear layer, to the state: 17 logic levels, 43\% logic delay and 57\% routing delay.
+A tighter clock usually, but not always, costs LUTs. The final design also meets 14\,ns (1718 LUTs, 74.53\,MHz) and 13\,ns (1739 LUTs, 79.18\,MHz), and misses 12.5\,ns. AI v1 meets 14\,ns (2030 LUTs, 72.56\,MHz) and misses 13\,ns. We report 15\,ns because all five versions meet it. The critical path of the final design runs from the sub-step counter, through the constant selection, the Alzette's adders and the linear layer, to the state: 17 logic levels, 43\% logic delay and 57\% routing delay.
 
 \begin{table*}[t!]
 \centering
