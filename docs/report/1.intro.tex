@@ -1,0 +1,10 @@
+\section{Introduction}
+Small devices need a hash function that costs little hardware. The NIST Lightweight Cryptography process~\cite{nistir} selected ten finalists, one of which was SPARKLE~\cite{sparkletosc,sparklespec}. Its hash functions, Esch256 and Esch384, are sponges built only from 32-bit additions, rotations and XORs. Esch384 has a 512-bit state and a 384-bit digest.
+
+Our optimization target is \emph{area}. A direct implementation performs one permutation step per clock cycle with eight copies of the nonlinear box, Alzette. We ask how much area is saved by building fewer copies and reusing them, what that costs in speed, and whether the result improves on published FPGA cores. Our contributions are:
+\begin{itemize}
+\item an Esch384 core with one parameter, \texttt{NALZ}, that selects 8, 4, 2 or 1 Alzettes with no change to the interface or controller;
+\item verification of every version against all 1025 official known-answer tests (KATs), with cycle-count and handshake checks and deliberately broken copies to check the tests themselves;
+\item post-route results on Artix-7 and Virtex-7, and a comparison with the three published Esch384 cores~\cite{khan} that states where we win and where we lose;
+\item an account of how the AI tool was used, including the design it produced without hand-written RTL, which we use as the baseline (``AI v1'').
+\end{itemize}

@@ -15,9 +15,13 @@
 | 2026-11-18 | Claude Code (Claude Opus 5.5) | rtl/esch_inject.sv, rtl/esch384_datapath.sv, rtl/esch384_ctrl.sv | Nick wrote the RTL; Claude explained the spec, suggested the module split and ports, reviewed each file, gave code snippets (padding loop, l(), ConstM, FSM skeleton), and fixed syntax in esch384_ctrl.sv plus two bugs in esch384_datapath.sv |
 | 2026-11-18 | Claude Code (Claude Opus 5) | rtl/esch384.sv, tb/tb_esch384.sv, docs/architecture.md section 3 | Phase 3 task 6: top-level wiring, KAT-driven testbench (digest, cycle count, handshake, TRACE debug output), mutation testing, architecture write-up |
 | 2026-11-19 | Claude Code (Claude Opus 5.5) | rtl/sparkle512.sv, rtl/esch384_datapath.sv, rtl/esch384.sv, tb/tb_sparkle512.sv, tb/tb_esch384.sv, scripts/run_sim.sh, scripts/area_sweep.sh, syn/fmax_ooc.tcl, docs/results.md | Phase 4 variant 1: NALZ parameter (8/4/2/1 shared Alzettes), testbenches parameterized, sweep script (tests + place-and-route + power). Scheme checked with a Perl cycle model against the permutation vectors (256/256; mutated model fails) |
+| 2026-11-29 | Claude Code (Claude Opus 5.5) | syn/run_syn.tcl, scripts/run_syn.sh, scripts/make_submission.sh, syn/reports/, docs/report/, docs/results.md, slides/make_results_slide.py, slides/esch384_results.pptx | Full re-test, final builds, report, results slide, packaging |
+
+Effort setting: medium (reported by the team).
 
 ## Notable prompts
 - "Begin Phase 1" (from CLAUDE.md): environment check, course notes,
   repo layout, first commit.
 - "Start phase 2" and "Any documentation you find make sure to download/include it into the repo".
+- "Lets just create the final report, slide, and put it all together with the code."
 - Note: ref/official/ is unmodified third-party code (SPARKLE team, GPLv3), not AI-generated.

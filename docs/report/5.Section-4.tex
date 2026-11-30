@@ -1,0 +1,32 @@
+\section{AI-Assisted Design and Optimization}
+\label{sec:opt}
+\subsection{Tool and workflow}
+We used Claude Code with the model Claude Opus 5.5 at medium effort. A written plan (\texttt{CLAUDE.md}) set the roles, coding rules, directory layout, task order and tests. A lead agent split the work into small tasks and gave most of them to sub-agents, each with fixed ports, a latency and a pass/fail test, then re-ran the tests itself before committing. Every task followed the same loop: read the specification, fix the interface, write RTL, test against the official C code, break a copy on purpose to see the test fail, re-run older tests, and check that it synthesizes. Files and tools are listed in \texttt{docs/ai\_log.md}.
+
+\subsection{One prompt or several?}
+The code came from \textbf{multiple prompts}, not one. Henry's sessions contain about 28 prompts, including questions, documents and slides; Nick's sessions were not counted. We did not attempt to regenerate the whole project from one prompt, so we make no claim that this is possible. However, the prompts themselves were short because the plan carried the detail. Representative ones are:
+\begin{itemize}
+\item ``read claude.md'' (starts Phase 1: setup);
+\item ``Start phase 2'' (reference model and test vectors);
+\item ``yes start phase 3 task 1'' (Alzette);
+\item ``Make sure the code is synthesizable as well'' (added the synthesis check to every task);
+\item ``Lets start a new branch and try making changes for it'' (AI v1).
+\end{itemize}
+The last prompt is the closest to single-prompt generation. Starting from the tested permutation and a written task specification, the agent produced the datapath, the controller, the top level and their testbenches in about 40 minutes with no further human prompt, and the result passed all 1025 official KATs.
+
+\subsection{What people did}
+Nick wrote the injection, datapath and controller RTL of the main design. Claude explained the specification, suggested the module split, gave code snippets, fixed syntax in the controller and corrected two bugs in the datapath. The AI wrote the Alzette, linear layer, permutation, top level, shared-Alzette version, testbenches, reference wrapper and scripts. People chose the algorithm, the area target and the order of work. AI also prepared the final builds and drafted this report from the project records.
+
+\subsection{Optimization strategies the AI took}
+\emph{Resource sharing.} The main optimization is the rotating-state sharing described above. It works because all Alzettes are identical except for a constant, and because the first task had made that constant an input rather than fixing it in the module.
+
+\emph{Cheap checking before RTL.} The AI first wrote a cycle-level software model of the rotation scheme and compared it with the permutation vectors (256 of 256 correct, for 64 vectors and four settings) before any simulation.
+
+\emph{Merged last cycle.} The linear layer is placed behind the last Alzette, saving one cycle per step.
+
+\emph{Single state register.} In AI v1, injection writes directly into the state register rather than through a separate permutation input. This choice turned out to matter: AI v1 needs 405 fewer LUTs than the \texttt{NALZ}\,=\,8 main design (2038 vs. 2443) although both perform one step per cycle. The main design has one selector to zero the state for a new message, a second to choose injected or current state, and a third at the state register. AI v1 clears the register instead.
+
+\emph{No tool tuning.} Vivado ran with its default strategies. We only varied the clock constraint.
+
+\subsection{Why the area does not shrink eightfold}
+Going from eight Alzettes to one saves 727 LUTs, whereas seven standalone Alzettes of 254 LUTs each would suggest 1778. Three effects explain this. First, the 512-bit state, the injection logic, the linear layer and the load selectors do not shrink. Second, sharing adds logic: each state bit now selects between shifted and mixed data. Third, the constants $c_i$ are fixed bits when there are eight Alzettes, so synthesis can fold them into neighboring logic, but become selected signals when one Alzette is shared. We did not measure these contributions separately.

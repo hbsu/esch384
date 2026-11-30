@@ -33,6 +33,15 @@ See ref/README.md. Spec PDF: docs/spec/sparkle-spec-final.pdf.
 ## Check that a module synthesizes cleanly
     scripts/check_synth.sh alzette  # fails on errors, critical warnings, latches
 
-## Synthesize
-    scripts/run_syn.sh           # (coming in Phase 3, task 7)
-    Target part is set in syn/part.tcl (default xc7a100tcsg324-1, Arty A7).
+## Full KAT test (final design: one Alzette)
+    NALZ=1 scripts/run_sim.sh tb_esch384                                          # our 34
+    NALZ=1 scripts/run_sim.sh tb_esch384 KAT=$PWD/ref/official/LWC_HASH_KAT_384.txt   # official 1025
+    scripts/area_sweep.sh        # everything for NALZ = 8, 4, 2, 1
+
+## Place and route
+    scripts/run_syn.sh [nalz] [period_ns] [part]   # default: 1, 15, syn/part.tcl
+Reports go to syn/reports/. The core is built without I/O pins (268 bits > 210 pins).
+
+## Report and slide
+    docs/report/main.pdf, slides/esch384_results.pptx
+    scripts/make_submission.sh   # collects everything into submission/

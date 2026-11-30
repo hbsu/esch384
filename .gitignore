@@ -27,3 +27,4 @@ syn/out/*.dcp
 
 # Keep synthesis reports
 !syn/reports/*.log
+submission/

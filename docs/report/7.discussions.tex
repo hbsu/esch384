@@ -1,0 +1,15 @@
+\section{Discussions}
+\subsection{Comparisons}
+\textbf{Matching the metric.} Khan et al.\ do not state the message length behind their numbers, but it can be inferred. Their three latencies fit $36k+c$ cycles with $k$ cycles per step: $36\cdot1+7=43$, $36\cdot9+43=367$ and $36\cdot5+43=223$. By (\ref{eq:steps}), 36 steps is exactly $n=2$ blocks. Their throughput also equals, within rounding, $256f/\text{cycles}$, meaning two blocks over the whole hash including output, rather than long-message throughput. Table~\ref{tab:prior} applies this same definition to our cores. The message length is our inference.
+
+\textbf{Area objective.} The previous best area is the serialized core at 1762 LUTs. Ours needs 1723 LUTs, a \textbf{2.2\% reduction}, and 19.3\% fewer cycles. The tradeoff is a 23.7\% lower clock rate, so one hash takes 5.8\% longer and throughput is 5.4\% lower. The lower clock follows from merging the linear layer with the last Alzette. Our area depends on the constraint: at 10\,ns it is 1708 LUTs (3.1\% below, 119.98\,MHz), and at 7\,ns it is 1771 LUTs (0.5\% \emph{above}, 153.59\,MHz). The advantage is small and holds only if speed is secondary.
+
+\textbf{Balanced objective.} The hybrid core is a compromise between area and speed. Our two-Alzette core improves on both: 0.6\% fewer LUTs and 10.8\% higher throughput, hence 11.5\% better throughput per LUT. At 7\,ns, also met, it still has 1919 LUTs and reaches 147.06\,MHz and 247.7\,Mbps.
+
+\textbf{Speed objective.} The parallelized core remains the fastest at 861.95\,Mbps. AI v1 comes within 0.2\% of it while using 23.2\% fewer LUTs, giving 30\% better throughput per LUT. We do not claim an improvement on its speed objective. The \texttt{NALZ}\,=\,8 version is slower than both.
+
+\subsection{Limitations}
+The comparison has limits. Reference~\cite{khan} gives the family but not a Virtex-7 part or speed grade for these cores, and we could not establish whether its numbers are post-route or whether its LUT counts include input handling. Our part is therefore a choice, and differences of one or two percent could come from the device, tool version or settings. On slices and flip-flops no comparison is possible. Our core was not placed on a board and has no I/O wrapper. It has no side-channel or fault protection and was not tested for leakage.
+
+\subsection{Extensions}
+The largest remaining costs are the state selectors and the linear layer. Moving the main design's injection into the state register as in AI v1 is the first change to try, since the two designs differ by 405 LUTs. After that, injecting the message one branch per cycle as the state rotates would remove most of the wide injection logic, and performing one Alzette round per cycle would share one adder across four cycles and raise the clock rate. A register between the Alzette and the linear layer would recover clock speed at the cost of one cycle per step. A masked version would be needed before use where power can be measured.

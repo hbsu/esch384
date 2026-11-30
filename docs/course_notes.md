@@ -2,12 +2,13 @@
 
 Source: files in the parent `ece545/` folder (read only, not copied here).
 
-## Project requirements found
-- **No project handout was found** in the course folder. No required
-  format, page limit, or presentation rules for the project.
-- **No AI-tool policy was found** in the slides or assignments.
-  Ask the instructor (Prof. Aysu, aaysu@ncsu.edu) about both.
-  We keep `docs/ai_log.md` anyway.
+## Project requirements
+- Report: at least 4 full two-column pages for a team of 2, course LaTeX
+  template. AI use, verification status, AI's optimizations, single vs.
+  multiple prompts, comparison with previous best.
+- One slide, course PowerPoint template, 12 pt or larger.
+- Submit report, slide, code with testbenches. Presentations from Nov 30, 2026.
+- Report AI models and effort settings.
 
 ## Report rules from the homework (likely apply here too)
 From HW2–HW4 handouts:

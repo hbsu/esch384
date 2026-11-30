@@ -1,0 +1,1 @@
+v=v1 RESULT part=xc7vx485tffg1761-2 nalz=none period=10 wns=1.032 whs=0.156 fmax=111.51 luts=2030 ffs=522 slices=549 bram=0 dsp=0 wns_with_io=1.032

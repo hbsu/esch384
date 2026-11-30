@@ -1,0 +1,44 @@
+\section{Background and Prior Work}
+\subsection{Esch384}
+Esch384 is a sponge with rate 128 bits and capacity 384 bits (Fig.~\ref{fig:sponge}). The message is split into 16-byte blocks. A short last block is padded with \texttt{0x80} and zeros; the empty message is one padded block. Each block $(m_0,m_1,m_2,m_3)$ is first spread over the left half of the state. With $\ell(t)=(t\oplus(t\ll16))\lll16$,
+\begin{align*}
+t_x&=\ell(m_0\oplus m_2), & t_y&=\ell(m_1\oplus m_3),\\
+x_0&\mathrel{\oplus}=m_0\oplus t_y, & y_0&\mathrel{\oplus}=m_1\oplus t_x,\\
+x_1&\mathrel{\oplus}=m_2\oplus t_y, & y_1&\mathrel{\oplus}=m_3\oplus t_x,\\
+x_{2,3}&\mathrel{\oplus}=t_y, & y_{2,3}&\mathrel{\oplus}=t_x.
+\end{align*}
+On the last block a constant is added to $y_3$ that tells padded from full blocks. After each block the SPARKLE512 permutation runs: 8 steps (``slim''), or 12 (``big'') after the last block. The digest is read as three 128-bit pieces with a slim permutation between them. A message of $n$ blocks therefore needs
+\begin{equation}
+8(n-1)+12+8+8 = 8n+20 \text{ steps.}
+\label{eq:steps}
+\end{equation}
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,node distance=3.5mm,
+ b/.style={draw,minimum height=7mm,minimum width=9mm,align=center}]
+\node[b] (z) {$0^{512}$};
+\node[b,right=of z] (i1) {inject};
+\node[b,right=of i1] (p1) {slim\\8 steps};
+\node[b,right=of p1] (i2) {inject\\+const};
+\node[b,right=of i2] (p2) {big\\12 steps};
+\draw[->] (z)--(i1);\draw[->] (i1)--(p1);\draw[->] (p1)--(i2);\draw[->] (i2)--(p2);
+\node[above=3mm of i1] (m1) {block $1..n{-}1$};\draw[->] (m1)--(i1);
+\node[above=3mm of i2] (m2) {block $n$};\draw[->] (m2)--(i2);
+\draw[->,dashed] (p1.south) -- ++(0,-3mm) -| node[pos=.25,below]{repeat} (i1.south);
+\node[b,below=13mm of p2] (d0) {output\\$D_0$};
+\node[b,left=of d0] (s1) {slim};
+\node[b,left=of s1] (d1) {output\\$D_1$};
+\node[b,left=of d1] (s2) {slim};
+\node[b,left=of s2] (d2) {output\\$D_2$};
+\draw[->] (p2)--(d0);\draw[->] (d0)--(s1);\draw[->] (s1)--(d1);\draw[->] (d1)--(s2);\draw[->] (s2)--(d2);
+\end{tikzpicture}
+\caption{Esch384 sponge: absorb $n$ blocks, then output three 128-bit pieces.}
+\label{fig:sponge}
+\end{figure}
+
+\subsection{SPARKLE512 and Alzette}
+The state is eight 64-bit branches $(x_i,y_i)$. One step $s$ XORs a constant into $y_0$ and the step number into $y_1$, applies Alzette to every branch with that branch's constant $c_i$, and then applies the linear layer, which mixes the left branches into the right ones and permutes the branches. Alzette has four rounds, each with one 32-bit addition, two XORs and fixed rotations, so the longest path in a step passes through four adders and the linear layer.
+
+\subsection{Prior FPGA implementations}
+Khan et al.~\cite{khan} report three Esch384 cores on Virtex-7: \emph{parallelized} (all ARX-boxes in one cycle, aimed at speed), \emph{serialized} (one ARX-box, aimed at area) and \emph{hybrid} (a balance of the two). A 2025 survey of finalist implementations~\cite{survey} lists the same three cores, and we found no other for Esch384. We searched the web for Esch384, Esch256, SPARKLE hash and FPGA, and followed the survey. Rezvani et al.~\cite{rezvani} and the SPARKLE results in the survey that combine encryption and hashing target Schwaemm with Esch256, a different variant with a 384-bit state, so we do not compare against them. Our search was not exhaustive.

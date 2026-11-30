@@ -1,0 +1,56 @@
+\section{Architecture}
+\subsection{Top level}
+The core has a controller and a datapath (Fig.~\ref{fig:top}). A 128-bit block is accepted when \texttt{in\_valid} and \texttt{in\_ready} are both high; \texttt{in\_last} marks the last block and \texttt{blk\_bytes} gives its length from 0 to 16. Padding is done in hardware. The digest leaves as three 128-bit pieces with \texttt{out\_valid}/\texttt{out\_ready}. Bytes are little-endian. There is one clock, a synchronous reset, and no reset is needed between messages.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,b/.style={draw,minimum height=8mm,align=center}]
+\node[b,minimum width=15mm] (inj) at (0,0) {pad and\\inject};
+\node[b,minimum width=10mm] (mx) at (2.2,0) {load\\select};
+\node[b,minimum width=22mm,minimum height=12mm] (perm) at (4.9,0) {SPARKLE512\\(state register,\\\texttt{NALZ} Alzettes)};
+\node[b,minimum width=62mm] (ctl) at (2.8,1.7) {controller FSM};
+\draw[->] (-1.7,0)--node[above,pos=.35]{block}(inj);
+\draw[->] (inj)--(mx);\draw[->] (mx)--(perm);
+\draw[->] (perm.east)--++(0.9,0) node[above,pos=.6]{digest};
+\draw[->] (perm.south)--++(0,-0.45)-|(mx.south);
+\draw[->] (5.2,-0.6)--(5.2,-1.35)-|node[pos=.25,below]{zero or current state}(inj.south);
+\draw[->] (2.2,1.3)--node[right]{squeeze}(mx.north);
+\draw[->] (0,1.3)--node[right]{first}(inj.north);
+\draw[->] (4.5,1.3)--node[left]{start}(4.5,0.6);
+\draw[->] (5.3,0.6)--node[right]{done}(5.3,1.3);
+\draw[<->] (ctl.west)--++(-0.9,0) node[above,pos=.5]{in};
+\draw[<->] (ctl.east)--++(0.7,0) node[above,pos=.5]{out};
+\end{tikzpicture}
+\caption{Top-level block diagram.}
+\label{fig:top}
+\end{figure}
+
+\subsection{Controller}
+The FSM has four states (Table~\ref{tab:fsm}) and three small registers: whether the next block is the first, whether the block being processed was the last, and which digest piece is showing. The big permutation is selected only when the last block is injected.
+
+\begin{table}[t!]
+\centering
+\caption{Controller states}
+\label{tab:fsm}
+\begin{tabular}{|l|l|l|}
+\hline
+State & Meaning & Leaves when\\
+\hline
+\texttt{S\_ABSORB} & wait for a block & block accepted\\
+\texttt{S\_PERM\_A} & permute after a block & permutation done\\
+\texttt{S\_OUT} & show $D_0$, $D_1$ or $D_2$ & piece accepted\\
+\texttt{S\_PERM\_S} & permute between pieces & permutation done\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Latency}
+Counting from the cycle the first block is accepted to the cycle $D_2$ is accepted, with no stalls, an $n$-block message takes
+\begin{equation}
+L(n) = (8N_{sub}+2)\,n + 20N_{sub} + 4 \text{ cycles.}
+\label{eq:lat}
+\end{equation}
+The $8N_{sub}+2$ per block is the steps plus one cycle to accept the block and one for \texttt{done}. For \texttt{NALZ}\,=\,8 and one block, the schedule is: cycle 0, block accepted; 1--12, big permutation; 13, \texttt{done}; 14, $D_0$; 15--22, slim; 23, \texttt{done}; 24, $D_1$; 25--32, slim; 33, \texttt{done}; 34, $D_2$. The testbench checks (\ref{eq:lat}) on every message it runs without stalls. AI v1 has a tighter controller and takes $9n+22$ cycles by the same count. Long-message throughput is $128\,f_{max}/(8N_{sub}+2)$, or $128\,f_{max}/9$ for AI v1.
+
+\subsection{Versions}
+\emph{AI v1} is the first complete design, on branch \texttt{own-attempt}; its datapath owns the state register and reuses the one-step module. The \emph{main} design is the result of Nick writing the injection, datapath and controller by hand with AI help, around the AI-written permutation; it is the \texttt{NALZ}\,=\,8 point and was tagged \texttt{v1-working}. The shared versions (\texttt{NALZ}\,=\,4, 2, 1) change only the permutation.

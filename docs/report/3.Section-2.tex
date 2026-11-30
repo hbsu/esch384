@@ -1,0 +1,57 @@
+\section{Summary of Key Ideas and Novelty}
+\subsection{One source, four area/speed points}
+A step needs eight Alzettes but nothing forces them to run in the same cycle. With \texttt{NALZ} Alzettes a step takes $N_{sub}=8/\texttt{NALZ}$ cycles. The permutation's ports and start/done handshake are the same for every value, so the datapath, controller and testbenches are shared by all four versions and the same tests verify each of them.
+
+\subsection{Rotate the state instead of selecting branches}
+A direct way to share one Alzette is an 8-to-1, 64-bit selector in front of it and write enables on the state. We instead let the state \emph{move} (Fig.~\ref{fig:shared}). Each cycle the lowest \texttt{NALZ} branches enter the Alzettes, every other branch moves down by \texttt{NALZ} places, and the results enter at the top. After $N_{sub}$ cycles every branch has been processed and is back in its own place, so no reordering is needed. Only the 32-bit constant $c_i$ is selected. The flip-flop that holds a branch therefore always reads from the same neighbor, plus the load and linear-layer inputs.
+
+\subsection{Merge the linear layer into the last cycle}
+The published serialized core spends nine cycles per step: eight for the ARX-boxes and one for the diffusion layer~\cite{khan}. We apply the linear layer in the same cycle as the last Alzette, so a step takes eight cycles. The cost is the longer path of Alzette plus linear layer, and it shows in our clock rate. For a two-block message the total falls from 367 to 296 cycles ($-19.3\%$).
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+\foreach \i in {0,...,7}{
+ \draw (\i*0.82,0) rectangle ++(0.82,0.6);
+ \node at (\i*0.82+0.41,0.3) {\pgfmathparse{int(7-\i)}b\pgfmathresult};
+}
+\node[above] at (3.28,0.95) {512-bit state register (8 branches of 64 bits)};
+\foreach \i in {0,...,6} \draw[->] (\i*0.82+0.41,0.62) to[bend left=40] (\i*0.82+1.2,0.64);
+\node[draw,minimum width=17mm,minimum height=6mm] (alz) at (6.0,-1.0) {1 Alzette};
+\draw[->] (6.15,0)--(6.15,-0.7);
+\node[draw,minimum width=14mm,minimum height=6mm] (c) at (6.0,-2.1) {select $c_i$};
+\draw[->] (c)--(alz);
+\node[draw,minimum width=15mm,minimum height=6mm] (rot) at (3.6,-1.0) {shifted state};
+\draw[->] (alz)--node[above]{new b7}(rot);
+\draw[->] (3.6,0)--node[right]{b7..b1}(rot);
+\node[draw,minimum width=15mm,minimum height=6mm] (lin) at (3.6,-2.1) {linear layer};
+\draw[->] (rot)--(lin);
+\node[draw,minimum width=9mm,minimum height=9mm,align=center] (mux) at (0.5,-1.4) {select};
+\draw[->] (rot.west) -- ++(-0.4,0) |- node[pos=.75,above,yshift=3pt,xshift=2pt]{cycles 0--6} (mux.15);
+\draw[->] (lin.west) -- ++(-0.5,0) |- node[pos=.75,below,yshift=-3pt,xshift=2pt]{cycle 7} (mux.-15);
+\draw[->] (mux.north)--(0.5,0);
+\end{tikzpicture}
+\caption{Shared permutation for \texttt{NALZ}\,=\,1. The branch at the low end goes through the Alzette while the state shifts; the linear layer applies in the last cycle. Step constants (first cycle) and the load input are omitted.}
+\label{fig:shared}
+\end{figure}
+
+\subsection{Result in brief}
+Table~\ref{tab:brief} summarizes the final design against our own AI baseline. The area reduction is real but modest, for reasons discussed in Section~\ref{sec:opt}.
+
+\begin{table}[t!]
+\centering
+\caption{Final design vs. AI baseline (Artix-7, 15\,ns clock)}
+\label{tab:brief}
+\footnotesize
+\begin{tabular}{|c|c|c|c|}
+\hline
+Design & LUT/FF & BRAM/DSP & 2-block cycles\\
+\hline
+AI v1 & 2038/522 & 0/0 & 40\\
+\hline
+\textbf{Final} & \textbf{1716/537} & 0/0 & 296\\
+\hline
+Change & $-15.8\%$/$+2.9\%$ & -- & $7.4\times$\\
+\hline
+\end{tabular}
+\end{table}

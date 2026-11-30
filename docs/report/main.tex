@@ -1,0 +1,63 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amssymb,amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{extarrows}
+\usepackage{stackengine}
+\usepackage{tikz}
+\usepackage{textcomp}
+\usepackage{siunitx}
+\usepackage{soul}
+\usepackage{url}
+\usetikzlibrary{arrows.meta,positioning}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand\funderline[1]{%
+\stackengine{0pt}{\underline{\qquad\qquad\vphantom{#1}}}{#1}{O}{c}{F}{F}{L}}
+\newcommand{\jquote}[1]{$\lfloor$#1$\rceil$}    
+\newcommand\myworries[1]{[AA: \textcolor{red}{#1}]}
+\newcommand\mybox[2][]{\tikz[overlay]\node[fill=blue!20,inner sep=2pt, anchor=text, rectangle, rounded corners=1mm,#1] {#2};\phantom{#2}}
+\newcommand\Aysuworries[1]{\textcolor{red}{#1}}
+
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+
+\begin{document}
+
+\title{Esch384 on an FPGA: A Family of AI-Assisted,\\Area-Reduced SPARKLE Hash Cores}
+
+\author{
+    \IEEEauthorblockN{Henry Su\IEEEauthorrefmark{1}, Nick Ngo\IEEEauthorrefmark{1}}
+    \IEEEauthorblockA{\IEEEauthorrefmark{1}Department of Electrical and Computer Engineering, North Carolina State University
+    \\\{hbsu,nsngo\}@ncsu.edu}
+}
+\maketitle
+
+\begin{abstract}
+Esch384 is the 384-bit hash of the SPARKLE family, a finalist in the NIST Lightweight Cryptography competition. We present a SystemVerilog implementation whose parameter \texttt{NALZ} sets how many Alzette units are built (8, 4, 2 or 1), trading cycles for area. The smallest version, our final design, uses one Alzette and needs 1716 LUTs, 537 flip-flops and no BRAM or DSP on an Artix-7 (post-route, 15\,ns clock met). This is 15.8\% fewer LUTs than our first AI-generated design. All four versions pass all 1025 official known-answer tests and 34 of our own. Against the only FPGA implementations of Esch384 that we found, and building for the same FPGA family, the one-Alzette core uses 2.2\% fewer LUTs than the published serialized design, and the two-Alzette core uses 0.6\% fewer LUTs than the published hybrid design while being 10.8\% faster. We also report how Claude Code was used, what it chose to optimize, and what remains unverified.
+
+\begin{IEEEkeywords}
+Esch384, SPARKLE, lightweight cryptography, hash function, FPGA, AI-assisted design
+\end{IEEEkeywords}
+
+\end{abstract}
+
+
+\input{1.intro}
+\input{2.Section-1.tex}
+\input{3.Section-2.tex}
+\input{4.Section-3.tex}
+\input{5.Section-4.tex}
+\input{6.evaluation.tex}
+\input{7.discussions.tex}
+
+\section{Conclusion}
+\label{sec:conclusion and future work}
+We built, verified and optimized Esch384 on an FPGA with heavy use of an AI coding agent. The one-Alzette core takes 1716 LUTs on an Artix-7 and passes 1025 of 1025 official known-answer tests. On the family used by prior work it is slightly smaller than the published serialized core, but also slower in clock rate; the two-Alzette core is both smaller and faster than the published hybrid core. The main lesson about the hardware is that the Alzettes are not the dominant cost once there are only one or two of them: the 512-bit state, its selectors and the linear layer remain. The main lesson about the AI is that a written plan, small tasks and tests that are shown to fail on broken code mattered more than any single prompt.
+
+\bibliographystyle{IEEEtran}
+\bibliography{paper}
+\end{document}

@@ -1,0 +1,1 @@
+v=1 RESULT part=xc7a100tcsg324-1 nalz=1 period=15 wns=0.264 whs=0.159 fmax=67.86 luts=1716 ffs=537 slices=499 bram=0 dsp=0 wns_with_io=0.264

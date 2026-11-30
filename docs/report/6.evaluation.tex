@@ -1,0 +1,77 @@
+\section{Evaluation and Results}
+\label{sec:eval}
+\subsection{Verification}
+The official C code reproduces all 1025 official KATs (messages of 0 to 1024 bytes) and generated our unit vectors, which a separate Python model written from the specification confirms. The top-level testbench reads the KAT file, sends each message 16 bytes at a time with varying sender and receiver stalls, and checks the digest, the handshake, that output holds while the receiver waits, and the cycle count. Table~\ref{tab:ver} gives the results.
+
+\begin{table}[t!]
+\centering
+\caption{Verification results (RTL simulation, xsim 2026.1)}
+\label{tab:ver}
+\footnotesize
+\begin{tabular}{|l|c|}
+\hline
+Test & Passed / attempted\\
+\hline
+Alzette unit vectors & 64 / 64\\
+Linear layer unit vectors & 64 / 64\\
+Permutation tests, each \texttt{NALZ} & 71 / 71 each\\
+Official KATs, \texttt{NALZ}\,=\,8, 4, 2, 1 & 1025 / 1025 each\\
+Our KATs, \texttt{NALZ}\,=\,8, 4, 2, 1 & 34 / 34 each\\
+AI v1: official and own KATs & 1025 / 1025, 34 / 34\\
+\hline
+Broken copies of final design detected & 6 / 6\\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Is the code fully verified?} It passes every official KAT, but it is not fully verified in a formal sense. To check the tests, we broke the one-Alzette design in six ways: wrong branch constant, step constant in the wrong cycle, linear layer in the wrong cycle, one step too few, wrong final-block constant, and step constants not carried into the shifted state. All six were caught; the wrong final-block constant fails exactly the messages it should affect (12 of 34), the others fail all 34. Not done: gate-level simulation of the routed netlist, formal proof, coverage measurement, reset in the middle of a message at the top level of the final design, and a run on a physical board.
+
+\subsection{Implementation setup}
+All results are post place-and-route from Vivado 2026.1 with default strategies. The main target is xc7a100tcsg324-1; for comparison with prior work we also built for xc7vx485tffg1761-2. The core is built without I/O buffers (out of context) because its 268 interface bits exceed the 210 pins of the Artix-7 package, so area excludes any wrapper. Fmax is $1000/(T-\mathrm{WNS})$. Port paths are unconstrained in the build; timing them as if registers sat at the ports did not change the worst slack in any build. Every reported build has zero routing errors.
+
+\subsection{Artix-7 results}
+Table~\ref{tab:artix} gives all versions at the same 15\,ns constraint, which all meet with no hold violations. Latency is for a 32-byte (two-block) message. Compared with AI v1, the final design uses 15.8\% fewer LUTs and 8.4\% fewer slices, and takes $7.4\times$ the cycles. Compared with \texttt{NALZ}\,=\,8, which shares its datapath and controller, it uses 29.8\% fewer LUTs, and this is the effect of sharing alone. Most of the saving comes early: going to four Alzettes saves 442 LUTs, to two another 164, and to one another 121, while cycles roughly double each time. Throughput per LUT therefore favors the fast versions, and the one-Alzette core is the right choice only when area is what matters.
+
+\begin{table*}[t!]
+\centering
+\caption{All versions on xc7a100tcsg324-1, 15\,ns constraint met, post-route, core only. No BRAM or DSP is used.}
+\label{tab:artix}
+\footnotesize
+\begin{tabular}{|l|c|c|c|c|c|c|c|c|}
+\hline
+Version & LUT & FF & Slice & WNS (ns) & Fmax (MHz) & Cycles, 32 B & Long-msg. Mbps & Mbps/LUT\\
+\hline
+AI v1 & 2038 & 522 & 545 & 0.470 & 68.82 & 40 & 978.8 & 0.480\\
+\texttt{NALZ}\,=\,8 & 2443 & 537 & 648 & 0.335 & 68.19 & 44 & 872.8 & 0.357\\
+\texttt{NALZ}\,=\,4 & 2001 & 532 & 541 & 0.165 & 67.41 & 80 & 479.4 & 0.240\\
+\texttt{NALZ}\,=\,2 & 1837 & 533 & 509 & 0.146 & 67.32 & 152 & 253.4 & 0.138\\
+\textbf{\texttt{NALZ}\,=\,1 (final)} & \textbf{1716} & 537 & 499 & 0.264 & 67.86 & 296 & 131.6 & 0.077\\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Effect of the clock constraint}
+A tighter clock costs LUTs. The final design also meets 14\,ns (1718 LUTs, 74.53\,MHz) and 13\,ns (1739 LUTs, 79.18\,MHz), and misses 12.5\,ns. AI v1 meets 14\,ns (2030 LUTs, 72.56\,MHz) and misses 13\,ns. We report 15\,ns because all five versions meet it. The critical path of the final design runs from the sub-step counter, through the constant selection, the Alzette's adders and the linear layer, to the state: 17 logic levels, 43\% logic delay and 57\% routing delay.
+
+\begin{table*}[t!]
+\centering
+\caption{Comparison with prior work on Virtex-7. Ours: xc7vx485tffg1761-2, post-route, core only, 7.5\,ns met unless noted. Best value of each metric within a group in bold.}
+\label{tab:prior}
+\begin{tabular}{|l|l|c|c|c|c|c|c|}
+\hline
+Objective & Design & LUT & Fmax (MHz) & Cycles$^a$ & Time ($\mu$s) & Mbps$^a$ & Mbps/LUT\\
+\hline
+Area & Khan et al.\ serialized~\cite{khan} & 1762 & \textbf{188.60} & 367 & \textbf{1.945} & \textbf{131.61} & \textbf{0.075}\\
+ & Ours, 1 Alzette (final) & \textbf{1723} & 143.93 & \textbf{296} & 2.057 & 124.5 & 0.072\\
+\hline
+Balance & Khan et al.\ hybrid~\cite{khan} & 1931 & \textbf{184.19} & 223 & 1.210 & 211.57 & 0.110\\
+ & Ours, 2 Alzettes & \textbf{1919} & 139.24 & \textbf{152} & \textbf{1.092} & \textbf{234.5} & \textbf{0.122}\\
+\hline
+Speed & Khan et al.\ parallelized~\cite{khan} & 2665 & \textbf{144.42} & 43 & \textbf{0.297} & \textbf{861.95} & 0.323\\
+ & Ours, AI v1 & \textbf{2046} & 134.43 & \textbf{40} & 0.298 & 860.4 & \textbf{0.421}\\
+ & Ours, 8 Alzettes (10\,ns$^b$) & 2445 & 114.63 & 44 & 0.384 & 666.9 & 0.273\\
+\hline
+\multicolumn{8}{l}{$^a$ Whole two-block hash: Mbps $=256\,f/\text{cycles}$ (see text). FF, BRAM and DSP are not reported for these cores in~\cite{khan}.}\\
+\multicolumn{8}{l}{$^b$ The 8-Alzette version misses 7.5\,ns on this part (WNS $-0.625$\,ns), so the 10\,ns build is listed.}
+\end{tabular}
+\end{table*}
